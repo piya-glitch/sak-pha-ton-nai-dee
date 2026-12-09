@@ -461,24 +461,42 @@ NOMINATIM_HEADERS = {"User-Agent": "SakPhaTonNaiDeeApp/3.4 (student-nlp-project)
 RAIN_WEATHER_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
 
 
-def call_gemini_json(prompt: str, retries: int = 4) -> dict:
-    """เรียก Gemini API พร้อมระบบลองซ้ำอัตโนมัติ (Error 503) และลด temperature กันคำเพี้ยน"""
-    for i in range(retries):
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    temperature=0.1,
-                ),
-            )
-            return json.loads(response.text, strict=False)
-        except Exception as e:
-            if ("503" in str(e) or "UNAVAILABLE" in str(e)) and i < retries - 1:
-                time.sleep(2.5)
-            else:
-                raise e
+def call_gemini_json(prompt: str, retries: int = 3) -> dict:
+    """เรียก Gemini API พร้อมลองซ้ำและสลับโมเดลสำรองอัตโนมัติเมื่อติด Error 503"""
+    models_to_try = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-3.1-flash-lite",
+    ]
+    last_error = None
+
+    for model_name in models_to_try:
+        for i in range(retries):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.1,
+                    ),
+                )
+                return json.loads(response.text, strict=False)
+            except Exception as e:
+                last_error = e
+                err_msg = str(e).upper()
+                if any(k in err_msg for k in ["503", "UNAVAILABLE", "OVERLOADED", "429", "RESOURCE_EXHAUSTED"]):
+                    if i < retries - 1:
+                        time.sleep(2 * (i + 1))
+                        continue
+                    break
+                elif "404" in err_msg or "NOT_FOUND" in err_msg:
+                    break
+                else:
+                    raise e
+
+    raise last_error
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
