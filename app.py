@@ -822,19 +822,20 @@ with st.container(border=True):
         if "loc_box_index" not in st.session_state:
             st.session_state.loc_box_index = None
 
-        # อัปเดตทั้งตัวเลือกและข้อความที่โชว์อยู่ในช่องดรอปดาวน์ทันทีเมื่อเปลี่ยนภาษา
-        if st.session_state.original_query and st.session_state.loc_box_options:
-            try:
-                sync_data = suggest_locations_clean(st.session_state.original_query, T["lang_name"])
-                sync_suggs = sync_data.get("suggestions", [])
-                if sync_data.get("is_valid", False) and sync_suggs:
-                    new_opts = [s["display_name"] for s in sync_suggs]
-                    st.session_state.loc_box_options = new_opts
-                    idx = min(st.session_state.saved_loc_idx, len(new_opts) - 1)
-                    st.session_state.loc_box_index = idx
-                    st.session_state["single_loc_combobox"] = new_opts[idx]
-            except Exception:
-                pass
+        # ทำงานเฉพาะตอนกดเปลี่ยนภาษาเท่านั้น (ไม่ทำงานตอนพิมพ์คำค้นหาใหม่)
+        if st.session_state.prev_lang != selected_lang:
+            st.session_state.prev_lang = selected_lang
+            if st.session_state.original_query and st.session_state.loc_box_options:
+                try:
+                    sync_data = suggest_locations_clean(st.session_state.original_query, T["lang_name"])
+                    sync_suggs = sync_data.get("suggestions", [])
+                    if sync_data.get("is_valid", False) and sync_suggs:
+                        new_opts = [s["display_name"] for s in sync_suggs]
+                        st.session_state.loc_box_options = new_opts
+                        idx = min(st.session_state.saved_loc_idx, len(new_opts) - 1)
+                        st.session_state.loc_box_index = idx
+                except Exception:
+                    pass
 
         selected_text = st.selectbox(
             T["loc_label"],
@@ -842,16 +843,18 @@ with st.container(border=True):
             index=st.session_state.loc_box_index,
             placeholder=T["loc_placeholder"],
             accept_new_options=True,
-            key="single_loc_combobox"
+            key=f"single_loc_combobox_{selected_lang}"
         )
 
         if selected_text and selected_text.strip():
             current_val = selected_text.strip()
             is_from_dropdown = current_val in st.session_state.loc_box_options
 
-            # ถ้าพิมพ์คำใหม่เข้ามา ให้เก็บเป็นคำค้นหาตั้งต้น
+            # ถ้าพิมพ์คำใหม่ที่ไม่ตรงกับตัวเลือกเดิม ให้ล้างลิสต์เก่าและค้นหาใหม่ทันที
             if not is_from_dropdown and current_val != st.session_state.original_query:
                 st.session_state.original_query = current_val
+                st.session_state.loc_box_options = []
+                st.session_state.loc_box_index = None
                 st.session_state.saved_loc_idx = 0
 
             query_to_search = st.session_state.original_query or current_val
