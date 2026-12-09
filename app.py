@@ -865,7 +865,7 @@ with st.container(border=True):
                         # ถ้ามีสถานที่ใกล้เคียงอื่น ให้ซ่อนเป็นปุ่มตัวเลือกเสริม (ไม่บังคับกดถ้าชื่อตรงอยู่แล้ว)
                         if len(suggestions) > 1:
                             alt_label = {
-                                "th": f"🔎 ไม่ใช่ที่นี้? คลิกเพื่อเลือกจาก {len(suggestions)} สถานที่ใกล้เคียง",
+                                "th": f"🔎 ไม่ใช่ที่นี่? คลิกเพื่อเลือกจาก {len(suggestions)} สถานที่ใกล้เคียง",
                                 "en": f"🔎 Wrong place? Click to choose from {len(suggestions)} similar locations",
                                 "zh": f"🔎 不是这里？点击从 {len(suggestions)} 个相似地点中选择",
                                 "ja": f"🔎 別の場所ですか？{len(suggestions)}件の候補から選択",
