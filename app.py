@@ -808,56 +808,40 @@ with st.container(border=True):
     st.session_state.saved_mode_idx = mode_idx
 
     # ---------- โหมดที่ 1: พิมพ์ค้นหาสถานที่ (ช่องเดียวแบบ Search Engine รองรับการแปลและพิมพ์ใหม่ทุกภาษา) ----------
+    # ---------- โหมดที่ 1: พิมพ์ค้นหาสถานที่ (Match ให้อัตโนมัติทันที + แปลตามภาษาโดยไม่ต้องกดซ้ำ) ----------
     if mode_idx == 0:
-        if "loc_box_options" not in st.session_state:
-            st.session_state.loc_box_options = []
-        if "loc_box_index" not in st.session_state:
-            st.session_state.loc_box_index = None
-        if "active_selected_label" not in st.session_state:
-            st.session_state.active_selected_label = ""
+        if "last_synced_text" not in st.session_state:
+            st.session_state.last_synced_text = ""
 
-        # แปลตัวเลือกเดิมเฉพาะตอนกดเปลี่ยนภาษาเท่านั้น
+        # ทำงานเฉพาะตอนกดเปลี่ยนภาษาเท่านั้น -> แปลชื่อสถานที่ในช่องให้ทันทีและเลือก Match เดิมให้อัตโนมัติ
         if st.session_state.prev_lang != selected_lang:
             st.session_state.prev_lang = selected_lang
-            if st.session_state.original_query and st.session_state.loc_box_options:
+            if st.session_state.original_query:
                 try:
                     sync_data = suggest_locations_v3(st.session_state.original_query, T["lang_name"])
                     sync_suggs = sync_data.get("suggestions", [])
                     if sync_data.get("is_valid", False) and sync_suggs:
-                        new_opts = [s["display_name"] for s in sync_suggs]
-                        idx = min(st.session_state.saved_loc_idx, len(new_opts) - 1)
-                        st.session_state.loc_box_options = new_opts
-                        st.session_state.loc_box_index = idx
-                        st.session_state.active_selected_label = new_opts[idx]
+                        idx = min(st.session_state.saved_loc_idx, len(sync_suggs) - 1)
+                        translated_name = sync_suggs[idx]["display_name"]
+                        st.session_state["clean_loc_input"] = translated_name
+                        st.session_state.last_synced_text = translated_name
                 except Exception:
                     pass
 
-        selected_text = st.selectbox(
+        user_location = st.text_input(
             T["loc_label"],
-            options=st.session_state.loc_box_options,
-            index=st.session_state.loc_box_index,
             placeholder=T["loc_placeholder"],
-            accept_new_options=True,
-            key=f"single_loc_combobox_{selected_lang}"
+            key="clean_loc_input"
         )
 
-        if selected_text and selected_text.strip():
-            current_val = selected_text.strip()
+        if user_location and user_location.strip():
+            current_val = user_location.strip()
 
-            # แยกแยะ 3 กรณี: (1) ค้างค่าเดิมที่เลือกไว้แล้ว (2) กดเลือกตัวอื่นจากดรอปดาวน์ (3) พิมพ์คำใหม่เอง
-            if current_val == st.session_state.active_selected_label and st.session_state.loc_box_options:
-                pass
-            elif current_val in st.session_state.loc_box_options:
-                st.session_state.saved_loc_idx = st.session_state.loc_box_options.index(current_val)
-                st.session_state.loc_box_index = st.session_state.saved_loc_idx
-                st.session_state.active_selected_label = current_val
-            else:
-                # ผู้ใช้พิมพ์ชื่อสถานที่ใหม่ -> ล้างค่าเก่าทั้งหมดแล้วค้นหาใหม่ทันที
+            # ถ้าผู้ใช้พิมพ์คำค้นหาใหม่เอง (ไม่ใช่ข้อความที่ระบบเพิ่งแปลให้ตอนสลับภาษา)
+            if current_val != st.session_state.last_synced_text:
                 st.session_state.original_query = current_val
-                st.session_state.loc_box_options = []
-                st.session_state.loc_box_index = None
+                st.session_state.last_synced_text = current_val
                 st.session_state.saved_loc_idx = 0
-                st.session_state.active_selected_label = ""
 
             query_to_search = st.session_state.original_query or current_val
             with st.spinner(T["loc_searching"]):
@@ -866,42 +850,48 @@ with st.container(border=True):
                     suggestions = loc_data.get("suggestions", [])
                     if not loc_data.get("is_valid", False) or not suggestions:
                         st.warning(T["err_typo_loc"])
-                        st.session_state.loc_box_options = []
-                        st.session_state.loc_box_index = None
-                        st.session_state.active_selected_label = ""
                         st.session_state.has_searched = False
                     else:
-                        new_options = [s["display_name"] for s in suggestions]
+                        # Match อันดับที่ตรงที่สุดให้อัตโนมัติทันที ไม่บังคับกดเลือกซ้ำ
                         chosen_idx = min(st.session_state.saved_loc_idx, len(suggestions) - 1)
-                        chosen_label = new_options[chosen_idx]
-
-                        if (
-                            st.session_state.loc_box_options != new_options
-                            or st.session_state.loc_box_index != chosen_idx
-                            or st.session_state.active_selected_label != chosen_label
-                        ):
-                            st.session_state.loc_box_options = new_options
-                            st.session_state.loc_box_index = chosen_idx
-                            st.session_state.saved_loc_idx = chosen_idx
-                            st.session_state.active_selected_label = chosen_label
-                            st.rerun()
-
                         chosen = suggestions[chosen_idx]
                         final_lat = chosen["lat"]
                         final_lon = chosen["lon"]
                         final_display_name = chosen["display_name"]
+
                         gmaps_url = f"https://www.google.com/maps?q={final_lat},{final_lon}&hl={gmaps_lang}"
                         st.markdown(f"✅ **{final_display_name}** &nbsp;|&nbsp; [{T['open_gmaps']}]({gmaps_url}) (`{final_lat:.4f}, {final_lon:.4f}`)")
+
+                        # ถ้ามีสถานที่ใกล้เคียงอื่น ให้ซ่อนเป็นปุ่มตัวเลือกเสริม (ไม่บังคับกดถ้าชื่อตรงอยู่แล้ว)
+                        if len(suggestions) > 1:
+                            alt_label = {
+                                "th": f"🔎 ไม่ใช่ที่นี้? คลิกเพื่อเลือกจาก {len(suggestions)} สถานที่ใกล้เคียง",
+                                "en": f"🔎 Wrong place? Click to choose from {len(suggestions)} similar locations",
+                                "zh": f"🔎 不是这里？点击从 {len(suggestions)} 个相似地点中选择",
+                                "ja": f"🔎 別の場所ですか？{len(suggestions)}件の候補から選択",
+                                "es": f"🔎 ¿Otro lugar? Elige entre {len(suggestions)} ubicaciones similares"
+                            }.get(T["lang_code"], "🔎 Choose another similar location")
+
+                            with st.expander(alt_label, expanded=False):
+                                picked_idx = st.radio(
+                                    "options",
+                                    options=range(len(suggestions)),
+                                    format_func=lambda i: suggestions[i]["display_name"],
+                                    index=chosen_idx,
+                                    label_visibility="collapsed",
+                                    key=f"alt_loc_radio_{selected_lang}_{query_to_search}"
+                                )
+                                if picked_idx != chosen_idx:
+                                    st.session_state.saved_loc_idx = picked_idx
+                                    st.rerun()
                 except Exception as e:
                     st.error(f"{T['err_prefix']}: {e}")
         else:
             st.session_state.original_query = ""
-            st.session_state.loc_box_options = []
-            st.session_state.loc_box_index = None
+            st.session_state.last_synced_text = ""
             st.session_state.saved_loc_idx = 0
-            st.session_state.active_selected_label = ""
             st.session_state.has_searched = False
-            
+
     # ---------- โหมดที่ 2: จิ้มแผนที่ Google Maps + กดเช็ก GPS ปัจจุบัน ----------
     else:
         st.session_state.prev_lang = selected_lang
