@@ -126,7 +126,6 @@ TEXTS = {
         "loc_label": "📍 พิมพ์ชื่อสถานที่ เขต ตำบล อำเภอ หรือแลนด์มาร์ก (กด Enter เพื่อเลือก)",
         "loc_placeholder": "เช่น สัตหีบ, จุฬาฯ, จุฬาลงกรณ์มหาวิทยาลัย, อนุสาวรีย์ชัยสมรภูมิ, ต.สุเทพ เชียงใหม่",
         "loc_searching": "กำลังค้นหาและตรวจสอบพิกัดสถานที่จริง...",
-        "select_loc_label": "🎯 เลือกสถานที่ที่ตรงกับที่คุณต้องการ:",
         "err_typo_loc": "ดูเหมือนคุณจะเขียนชื่อสถานที่ผิดนะ หรือไม่มีสถานที่นี้อยู่จริง ลองพิมพ์ใหม่อีกครั้งนะครับ",
         "gps_title": "📍 กดปุ่มไอคอนด้านล่างเพื่อดึงตำแหน่ง GPS ปัจจุบันของคุณ (อย่าลืมกด Allow/อนุญาต ในเบราว์เซอร์):",
         "map_hint": "👆 หรือคลิกปักหมุดตรงไหนก็ได้บนแผนที่ Google Maps ด้านล่างนี้เพื่อเลือกพื้นที่:",
@@ -198,7 +197,6 @@ TEXTS = {
         "loc_label": "📍 Enter a place, university, landmark, or city (press Enter to select)",
         "loc_placeholder": "e.g., Central Park New York, Oxford University, Big Ben London, Sydney",
         "loc_searching": "Searching and verifying real-world location...",
-        "select_loc_label": "🎯 Select the matching location:",
         "err_typo_loc": "It looks like there's a typo in the location name, or this place doesn't exist. Please try again.",
         "gps_title": "📍 Click the GPS icon below to detect your current location (allow browser location access):",
         "map_hint": "👆 Or click anywhere on the Google Map below to drop a pin:",
@@ -270,7 +268,6 @@ TEXTS = {
         "loc_label": "📍 请输入地点、大学、地标或城市名称（按回车键选择）",
         "loc_placeholder": "例如：上海浦东、北京大学、故宫、广州天河",
         "loc_searching": "正在搜索并核实真实地点坐标...",
-        "select_loc_label": "🎯 请选择最符合的地点：",
         "err_typo_loc": "您输入的地点名称似乎有误，或找不到该地点，请重新输入。",
         "gps_title": "📍 点击下方图标获取您当前的 GPS 位置（请在浏览器中点击允许）：",
         "map_hint": "👆 或者直接点击下方 Google 地图的任意位置来选点：",
@@ -342,7 +339,6 @@ TEXTS = {
         "loc_label": "📍 エリア名・大学・駅名・施設名を入力（Enterキーで候補を表示）",
         "loc_placeholder": "例：東京 秋葉原、東京大学、大阪 難波、京都 祇園",
         "loc_searching": "実在する場所を検索・確認中...",
-        "select_loc_label": "🎯 該当する場所を選択してください：",
         "err_typo_loc": "地名に入力ミスがあるか、該当する場所が見つかりませんでした。もう一度入力してみてください。",
         "gps_title": "📍 下のアイコンを押して現在地GPSを取得（ブラウザの位置情報を許可してください）：",
         "map_hint": "👆 または下のGoogleマップ上の任意の場所をクリックしてピンを立ててください：",
@@ -414,7 +410,6 @@ TEXTS = {
         "loc_label": "📍 Escribe un lugar, universidad, barrio o ciudad (pulsa Enter)",
         "loc_placeholder": "ej., Universidad Complutense Madrid, Sagrada Familia Barcelona, Ciudad de México",
         "loc_searching": "Buscando y verificando ubicaciones reales...",
-        "select_loc_label": "🎯 Selecciona la ubicación correcta:",
         "err_typo_loc": "Parece que escribiste mal el nombre del lugar o no existe. Por favor, inténtalo de nuevo.",
         "gps_title": "📍 Pulsa el icono abajo para obtener tu ubicación GPS actual (permite el acceso en el navegador):",
         "map_hint": "👆 O haz clic en cualquier punto del mapa de Google abajo para colocar un pin:",
@@ -468,8 +463,13 @@ TEXTS = {
     }
 }
 
-NOMINATIM_HEADERS = {"User-Agent": "SakPhaTonNaiDeeApp/3.5 (student-nlp-project)"}
+NOMINATIM_HEADERS = {"User-Agent": "SakPhaTonNaiDeeApp/3.7 (student-nlp-project)"}
 RAIN_WEATHER_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
+
+
+def clean_hallucinated_chars(text: str) -> str:
+    """ลบตัวอักษรแปลกปลอม (เช่น อาหรับ รัสเซีย) ที่โมเดลอาจแทรกผิดพลาดในคำ"""
+    return re.sub(r"[\u0400-\u04FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+", "", str(text)).strip()
 
 
 def call_gemini_json(prompt: str, retries: int = 3) -> dict:
@@ -579,11 +579,6 @@ def reverse_geocode_coords(lat: float, lon: float, lang_code: str) -> str:
     return f"{lat:.4f}, {lon:.4f}"
 
 
-def clean_hallucinated_chars(text: str) -> str:
-    """ลบตัวอักษรแปลกปลอม (เช่น อาหรับ รัสเซีย) ที่โมเดลอาจแทรกผิดพลาดในคำ"""
-    return re.sub(r"[\u0400-\u04FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+", "", text).strip()
-
-
 @st.cache_data(ttl=3600, show_spinner=False)
 def suggest_locations_clean(user_location_text: str, lang_name: str) -> dict:
     """NLP ขั้นที่ 1: แกะคำย่อ/คำผิด/ชื่อสถานที่จริง (รองรับการสลับภาษาทันที) แล้วเช็กพิกัดจริง"""
@@ -627,24 +622,6 @@ def suggest_locations_clean(user_location_text: str, lang_name: str) -> dict:
         local_q = clean_hallucinated_chars(item.get("local_query", ""))
         fallback = clean_hallucinated_chars(item.get("fallback_city", ""))
         item["display_name"] = clean_hallucinated_chars(item.get("display_name", ""))
-        if not query and not local_q:
-            continue
-        lat, lon = geocode_real_place(query, local_q, fallback)
-        if lat is not None and lon is not None:
-            item["lat"] = lat
-            item["lon"] = lon
-            verified_suggestions.append(item)
-
-    if not verified_suggestions:
-        return {"is_valid": False, "suggestions": []}
-
-    return {"is_valid": True, "suggestions": verified_suggestions}
-
-    verified_suggestions = []
-    for item in data.get("suggestions", []):
-        query = item.get("search_query", "").strip()
-        local_q = item.get("local_query", "").strip()
-        fallback = item.get("fallback_city", "").strip()
         if not query and not local_q:
             continue
         lat, lon = geocode_real_place(query, local_q, fallback)
@@ -747,13 +724,17 @@ def analyze_laundry_plan(location_name: str, weather_data: list, target_date_des
 
 
 # ---------------- ส่วนหน้าตาเว็บ (UI) ----------------
+LANG_OPTIONS = ["🇹🇭 ไทย", "🇬🇧 English", "🇨🇳 中文", "🇯🇵 日本語", "🇪🇸 Español"]
 cur_lang = st.session_state.get("lang_selector", "🇹🇭 ไทย")
+if cur_lang not in LANG_OPTIONS:
+    cur_lang = "🇹🇭 ไทย"
+
 top_left, top_right = st.columns([4, 1.3])
 with top_right:
     selected_lang = st.selectbox(
         TEXTS[cur_lang]["lang_label"],
-        options=["🇹🇭 ไทย", "🇬🇧 English", "🇨🇳 中文", "🇯🇵 日本語", "🇪🇸 Español"],
-        index=0,
+        options=LANG_OPTIONS,
+        index=LANG_OPTIONS.index(cur_lang),
         key="lang_selector"
     )
 
@@ -776,7 +757,7 @@ with st.sidebar:
     with st.expander(T["features_title"]):
         st.markdown(T["features_body"])
 
-# เก็บค่าเริ่มต้นและลำดับตัวเลือกใน session_state เพื่อเปลี่ยนภาษาทันทีโดยไม่รีเซ็ตค่าที่เลือกไว้
+# เก็บค่าเริ่มต้นใน session_state
 if "map_lat" not in st.session_state:
     st.session_state.map_lat = 13.7563
 if "map_lon" not in st.session_state:
@@ -797,8 +778,10 @@ if "prev_lang" not in st.session_state:
     st.session_state.prev_lang = selected_lang
 if "original_query" not in st.session_state:
     st.session_state.original_query = ""
-if "last_auto_filled_input" not in st.session_state:
-    st.session_state.last_auto_filled_input = ""
+if "loc_box_options" not in st.session_state:
+    st.session_state.loc_box_options = []
+if "loc_box_index" not in st.session_state:
+    st.session_state.loc_box_index = None
 
 final_lat = None
 final_lon = None
@@ -817,12 +800,7 @@ with st.container(border=True):
 
     # ---------- โหมดที่ 1: พิมพ์ค้นหาสถานที่ (ช่องเดียวแบบพิมพ์ + ดรอปดาวน์ในตัว) ----------
     if mode_idx == 0:
-        if "loc_box_options" not in st.session_state:
-            st.session_state.loc_box_options = []
-        if "loc_box_index" not in st.session_state:
-            st.session_state.loc_box_index = None
-
-        # ทำงานเฉพาะตอนกดเปลี่ยนภาษาเท่านั้น (ไม่ทำงานตอนพิมพ์คำค้นหาใหม่)
+        # ทำงานเฉพาะตอนกดเปลี่ยนภาษาเท่านั้น
         if st.session_state.prev_lang != selected_lang:
             st.session_state.prev_lang = selected_lang
             if st.session_state.original_query and st.session_state.loc_box_options:
@@ -892,10 +870,12 @@ with st.container(border=True):
             st.session_state.original_query = ""
             st.session_state.loc_box_options = []
             st.session_state.loc_box_index = None
+            st.session_state.saved_loc_idx = 0
             st.session_state.has_searched = False
 
     # ---------- โหมดที่ 2: จิ้มแผนที่ Google Maps + กดเช็ก GPS ปัจจุบัน ----------
     else:
+        st.session_state.prev_lang = selected_lang
         st.markdown(T["gps_title"])
         gps_data = streamlit_geolocation()
         if gps_data and gps_data.get("latitude") is not None and gps_data.get("longitude") is not None:
@@ -1048,9 +1028,10 @@ if st.session_state.has_searched and final_lat is not None and final_lon is not 
                 target_dates.append(d_iter.strftime("%Y-%m-%d"))
                 d_iter += timedelta(days=1)
 
-            # กรองตามช่วงเวลา
-            if time_idx == 0:        # ตอนนี้ (เริ่มจากชั่วโมงปัจจุบันเป็นต้นไป)
-                start_h, end_h = cur_local_hour, 24
+            # กรองตามช่วงเวลา (ถ้าเลือก "ตอนนี้" แต่วันที่เลือกเป็นวันอนาคต ให้เริ่มตั้งแต่ 06:00 น.)
+            if time_idx == 0:
+                start_h = cur_local_hour if start_d == today_date else 6
+                end_h = 24
             elif time_idx == 1:      # ตลอดทั้งวัน (06:00 - 24:00)
                 start_h, end_h = 6, 24
             elif time_idx == 2:      # ช่วงกลางคืน (00:00 - 06:00)
@@ -1096,7 +1077,7 @@ if st.session_state.has_searched and final_lat is not None and final_lon is not 
                 max_bg, max_border, max_color = "#ecfdf5", "#10b981", "#047857"
 
             if time_idx == 0:
-                time_desc = f"{time_option_text} ({cur_local_hour:02d}:00 - 24:00)"
+                time_desc = f"{time_option_text} ({start_h:02d}:00 - 24:00)"
             elif time_idx == 7:
                 time_desc = f"{start_h:02d}:00 - {end_h:02d}:00"
             else:
