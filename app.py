@@ -1,4 +1,5 @@
 import json
+import re
 import time
 import requests
 import pandas as pd
@@ -578,25 +579,30 @@ def reverse_geocode_coords(lat: float, lon: float, lang_code: str) -> str:
     return f"{lat:.4f}, {lon:.4f}"
 
 
+def clean_hallucinated_chars(text: str) -> str:
+    """ลบตัวอักษรแปลกปลอม (เช่น อาหรับ รัสเซีย) ที่โมเดลอาจแทรกผิดพลาดในคำ"""
+    return re.sub(r"[\u0400-\u04FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+", "", text).strip()
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
-def suggest_locations_with_gemini(user_location_text: str, lang_name: str) -> dict:
+def suggest_locations_clean(user_location_text: str, lang_name: str) -> dict:
     """NLP ขั้นที่ 1: แกะคำย่อ/คำผิด/ชื่อสถานที่จริง (รองรับการสลับภาษาทันที) แล้วเช็กพิกัดจริง"""
     prompt = f"""
     The user typed a location query (possibly in Thai, English, Chinese, Japanese, or Spanish): "{user_location_text}"
     The user might type:
-    - Real universities, malls, stations, airports, hospitals, landmarks, or abbreviations (e.g., "จุฬาฯ" -> "Chulalongkorn University", "มข." -> "Khon Kaen University", "กาดสวนแก้ว" -> "Kad Suan Kaew, Chiang Mai")
-    - Districts, subdistricts, cities, provinces, or typos/casual speech (e.g., "สัตหีบ" -> "Sattahip, Chon Buri, Thailand", "กรุงเทน" -> "Bangkok", "ปทุมทู" -> "Pathum Wan, Bangkok")
+    - Real universities, malls, stations, airports, hospitals, landmarks, or abbreviations (e.g., "จุฬาฯ" -> "Chulalongkorn University", "มอ." -> "Prince of Songkla University", "มข." -> "Khon Kaen University", "กาดสวนแก้ว" -> "Kad Suan Kaew, Chiang Mai")
+    - Districts, subdistricts, cities, provinces, or typos/casual speech (e.g., "สัตหีบ" -> "Sattahip, Chon Buri, Thailand", "กรุงเทน" -> "Bangkok")
 
     STRICT VALIDATION RULES:
     1. ONLY accept REAL, verifiable public places, landmarks, universities, malls, districts, cities, or provinces.
     2. DO NOT be tricked by personal house names, friends' names, or made-up names (e.g., "บ้านบักเกื้อ", "บ้านเพื่อน").
     3. If the input is a person's house, gibberish, fictional, or you are not 100% sure it is a real public place, set "is_valid" to false and "suggestions" to [].
     4. Provide BOTH "local_query" (exact official name in local language + province/city) AND "search_query" (official English name + city/country).
-    5. DO NOT auto-correct a valid Thai subdistrict (ตำบล) into a different, more famous district (อำเภอ) with a similar name! If the user explicitly writes a subdistrict and district (e.g., "ตำบลกันทรอม อำเภอขุนหาญ"), keep the EXACT subdistrict and district (Kantharom, Khun Han, Sisaket) — NEVER change it to Kanthararom.
+    5. DO NOT auto-correct a valid Thai subdistrict (ตำบล) into a different, more famous district (อำเภอ) with a similar name.
 
-    CRITICAL TRANSLATION & SPELLING RULE:
-    - Even if the user typed "{user_location_text}" in another language, you MUST translate and write "display_name" cleanly and accurately in {lang_name} ONLY (for example, if user typed "สัตหีบ" and output language is English, "display_name" MUST be "Sattahip District, Chon Buri, Thailand").
-    - NEVER insert Arabic, Russian, or unrelated foreign characters inside words!
+    CRITICAL SPELLING & SCRIPT RULE:
+    - Write "display_name" cleanly and accurately in {lang_name} ONLY.
+    - NEVER insert Arabic, Cyrillic, or any foreign script characters inside words (e.g., write "สงขลานครินทร์" cleanly in Thai script only).
 
     Respond strictly in JSON format:
     {{
@@ -614,6 +620,25 @@ def suggest_locations_with_gemini(user_location_text: str, lang_name: str) -> di
     data = call_gemini_json(prompt)
     if not data.get("is_valid", False):
         return {"is_valid": False, "suggestions": []}
+
+    verified_suggestions = []
+    for item in data.get("suggestions", []):
+        query = clean_hallucinated_chars(item.get("search_query", ""))
+        local_q = clean_hallucinated_chars(item.get("local_query", ""))
+        fallback = clean_hallucinated_chars(item.get("fallback_city", ""))
+        item["display_name"] = clean_hallucinated_chars(item.get("display_name", ""))
+        if not query and not local_q:
+            continue
+        lat, lon = geocode_real_place(query, local_q, fallback)
+        if lat is not None and lon is not None:
+            item["lat"] = lat
+            item["lon"] = lon
+            verified_suggestions.append(item)
+
+    if not verified_suggestions:
+        return {"is_valid": False, "suggestions": []}
+
+    return {"is_valid": True, "suggestions": verified_suggestions}
 
     verified_suggestions = []
     for item in data.get("suggestions", []):
@@ -775,22 +800,6 @@ if "original_query" not in st.session_state:
 if "last_auto_filled_input" not in st.session_state:
     st.session_state.last_auto_filled_input = ""
 
-# อัปเดตข้อความในช่องค้นหาเป็นภาษาใหม่ทันทีเมื่อผู้ใช้สลับภาษา
-if st.session_state.prev_lang != selected_lang:
-    st.session_state.prev_lang = selected_lang
-    if st.session_state.original_query:
-        try:
-            with st.spinner(T["loc_searching"]):
-                sync_loc_data = suggest_locations_with_gemini(st.session_state.original_query, T["lang_name"])
-                sync_suggestions = sync_loc_data.get("suggestions", [])
-                if sync_loc_data.get("is_valid", False) and sync_suggestions:
-                    idx = max(0, min(st.session_state.saved_loc_idx, len(sync_suggestions) - 1))
-                    translated_name = sync_suggestions[idx]["display_name"]
-                    st.session_state["user_location_input"] = translated_name
-                    st.session_state.last_auto_filled_input = translated_name
-        except Exception:
-            pass
-
 final_lat = None
 final_lon = None
 final_display_name = None
@@ -806,50 +815,80 @@ with st.container(border=True):
     )
     st.session_state.saved_mode_idx = mode_idx
 
-    # ---------- โหมดที่ 1: พิมพ์ค้นหาสถานที่ ----------
+    # ---------- โหมดที่ 1: พิมพ์ค้นหาสถานที่ (ช่องเดียวแบบพิมพ์ + ดรอปดาวน์ในตัว) ----------
     if mode_idx == 0:
-        user_location = st.text_input(
+        if "loc_box_options" not in st.session_state:
+            st.session_state.loc_box_options = []
+        if "loc_box_index" not in st.session_state:
+            st.session_state.loc_box_index = None
+
+        # อัปเดตทั้งตัวเลือกและข้อความที่โชว์อยู่ในช่องดรอปดาวน์ทันทีเมื่อเปลี่ยนภาษา
+        if st.session_state.original_query and st.session_state.loc_box_options:
+            try:
+                sync_data = suggest_locations_clean(st.session_state.original_query, T["lang_name"])
+                sync_suggs = sync_data.get("suggestions", [])
+                if sync_data.get("is_valid", False) and sync_suggs:
+                    new_opts = [s["display_name"] for s in sync_suggs]
+                    st.session_state.loc_box_options = new_opts
+                    idx = min(st.session_state.saved_loc_idx, len(new_opts) - 1)
+                    st.session_state.loc_box_index = idx
+                    st.session_state["single_loc_combobox"] = new_opts[idx]
+            except Exception:
+                pass
+
+        selected_text = st.selectbox(
             T["loc_label"],
+            options=st.session_state.loc_box_options,
+            index=st.session_state.loc_box_index,
             placeholder=T["loc_placeholder"],
-            key="user_location_input"
+            accept_new_options=True,
+            key="single_loc_combobox"
         )
 
-        if user_location.strip():
-            if user_location.strip() != st.session_state.last_auto_filled_input:
-                st.session_state.original_query = user_location.strip()
-                st.session_state.last_auto_filled_input = user_location.strip()
+        if selected_text and selected_text.strip():
+            current_val = selected_text.strip()
+            is_from_dropdown = current_val in st.session_state.loc_box_options
+
+            # ถ้าพิมพ์คำใหม่เข้ามา ให้เก็บเป็นคำค้นหาตั้งต้น
+            if not is_from_dropdown and current_val != st.session_state.original_query:
+                st.session_state.original_query = current_val
                 st.session_state.saved_loc_idx = 0
 
-            query_to_search = st.session_state.original_query or user_location.strip()
+            query_to_search = st.session_state.original_query or current_val
             with st.spinner(T["loc_searching"]):
                 try:
-                    loc_data = suggest_locations_with_gemini(query_to_search, T["lang_name"])
+                    loc_data = suggest_locations_clean(query_to_search, T["lang_name"])
                     suggestions = loc_data.get("suggestions", [])
                     if not loc_data.get("is_valid", False) or not suggestions:
                         st.warning(T["err_typo_loc"])
+                        st.session_state.loc_box_options = []
+                        st.session_state.loc_box_index = None
                         st.session_state.has_searched = False
                     else:
-                        if st.session_state.saved_loc_idx >= len(suggestions):
-                            st.session_state.saved_loc_idx = 0
-                        chosen_idx = st.selectbox(
-                            T["select_loc_label"],
-                            options=range(len(suggestions)),
-                            format_func=lambda i: suggestions[i]["display_name"],
-                            index=st.session_state.saved_loc_idx,
-                            key=f"loc_suggestion_idx_{selected_lang}"
-                        )
-                        st.session_state.saved_loc_idx = chosen_idx
+                        new_options = [s["display_name"] for s in suggestions]
+                        if is_from_dropdown:
+                            chosen_idx = new_options.index(current_val)
+                        else:
+                            chosen_idx = min(st.session_state.saved_loc_idx, len(suggestions) - 1)
+
+                        if st.session_state.loc_box_options != new_options or st.session_state.loc_box_index != chosen_idx:
+                            st.session_state.loc_box_options = new_options
+                            st.session_state.loc_box_index = chosen_idx
+                            st.session_state.saved_loc_idx = chosen_idx
+                            st.rerun()
+
                         chosen = suggestions[chosen_idx]
                         final_lat = chosen["lat"]
                         final_lon = chosen["lon"]
                         final_display_name = chosen["display_name"]
                         gmaps_url = f"https://www.google.com/maps?q={final_lat},{final_lon}&hl={gmaps_lang}"
-                        st.markdown(f"[{T['open_gmaps']}]({gmaps_url}) (`{final_lat:.4f}, {final_lon:.4f}`)")
+                        st.markdown(f"✅ **{final_display_name}** &nbsp;|&nbsp; [{T['open_gmaps']}]({gmaps_url}) (`{final_lat:.4f}, {final_lon:.4f}`)")
                 except Exception as e:
                     st.error(f"{T['err_prefix']}: {e}")
         else:
             st.session_state.original_query = ""
-            st.session_state.last_auto_filled_input = ""
+            st.session_state.loc_box_options = []
+            st.session_state.loc_box_index = None
             st.session_state.has_searched = False
 
     # ---------- โหมดที่ 2: จิ้มแผนที่ Google Maps + กดเช็ก GPS ปัจจุบัน ----------
