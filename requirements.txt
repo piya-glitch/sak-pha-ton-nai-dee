@@ -1,5 +1,7 @@
 streamlit
 google-genai
-pandas
 requests
-pytz
+pandas
+folium
+streamlit-folium
+streamlit-geolocation
