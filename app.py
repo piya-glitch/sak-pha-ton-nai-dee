@@ -110,6 +110,8 @@ TEXTS = {
         "lang_code": "th",
         "title": "👕 ซักผ้าตอนไหนดี 🌧️",
         "subtitle": "**ผู้ช่วยพยากรณ์ฝนและวางแผนซักผ้าอัจฉริยะด้วย Gemini AI + ข้อมูลอากาศ Real-time**",
+        "lang_label": "🌐 เลือกภาษา",
+        "disclaimer": "⚠️ หมายเหตุ: ข้อมูลบนเว็บไซต์นี้เป็นการพยากรณ์อากาศล่วงหน้า อาจมีความคลาดเคลื่อนจากสภาพอากาศจริงได้",
         "sidebar_header": "ข้อมูลผู้จัดทำ",
         "sidebar_name": "**ชื่อ-นามสกุล:** นาย PIYAKORN KOTCHASATIT",
         "sidebar_id": "**รหัสนิสิต:** 6841008022",
@@ -121,7 +123,7 @@ TEXTS = {
             "🗺️ เลือกจากแผนที่ Google Maps / GPS ปัจจุบัน"
         ],
         "loc_label": "📍 พิมพ์ชื่อสถานที่ เขต ตำบล อำเภอ หรือแลนด์มาร์ก (กด Enter เพื่อเลือก)",
-        "loc_placeholder": "เช่น สัตหีบ, มข., จุฬาลงกรณ์มหาวิทยาลัย, อนุสาวรีย์ชัยสมรภูมิ, ต.สุเทพ เชียงใหม่",
+        "loc_placeholder": "เช่น สัตหีบ, จุฬาฯ, จุฬาลงกรณ์มหาวิทยาลัย, อนุสาวรีย์ชัยสมรภูมิ, ต.สุเทพ เชียงใหม่",
         "loc_searching": "กำลังค้นหาและตรวจสอบพิกัดสถานที่จริง...",
         "select_loc_label": "🎯 เลือกสถานที่ที่ตรงกับที่คุณต้องการ:",
         "err_typo_loc": "ดูเหมือนคุณจะเขียนชื่อสถานที่ผิดนะ หรือไม่มีสถานที่นี้อยู่จริง ลองพิมพ์ใหม่อีกครั้งนะครับ",
@@ -162,14 +164,14 @@ TEXTS = {
         "table_title": "📊 ตารางพยากรณ์ฝนและแผนการซักผ้ารายช่วงเวลา",
         "btn_download": "📥 ดาวน์โหลดแผนการซักผ้า (CSV)",
         "err_prefix": "เกิดข้อผิดพลาด",
-        "radar_toggle": "🛰️ เปิดดูเรดาร์ฝนสด (Windy Live Radar)",
+        "radar_toggle": "🛰️ เปิดดูเรดาร์ฝนเรียลไทม์ (Windy Live Radar)",
         "chart_expander": "📈 กดเพื่อเปิด/ปิด กราฟโอกาสฝนตก (%)",
         "features_title": "✨ ฟีเจอร์เด่นของแอป (กดดู)",
         "features_body": """
-        - **NLP แกะสถานที่อัจฉริยะ:** พิมพ์คำผิด ภาษาพูด หรือคำย่อได้ (เช่น มข., กรุงเทน) พร้อมคัดกรองสถานที่ปลอม
+        - **NLP แกะสถานที่อัจฉริยะ:** พิมพ์คำผิด ภาษาพูด หรือคำย่อได้ (เช่น จุฬาฯ, กรุงเทน) พร้อมคัดกรองสถานที่ปลอม
         - **แผนที่ Google Maps + GPS:** เลือกปักหมุดเองหรือดึงพิกัดปัจจุบันได้ (แผนที่เปลี่ยนภาษาตามอัตโนมัติ)
         - **ปฏิทินเลือกวันอิสระ & เช็กฝนตอนนี้:** เลือกวันเดียวหรือช่วงหลายวันได้ พร้อมเตือนทันทีหากตอนนี้ฝนกำลังตก
-        - **เรดาร์ฝนสด Windy:** กดเปิดดูเมฆฝนแบบเรียลไทม์ (เปลี่ยนภาษาอัตโนมัติ)
+        - **เรดาร์ฝนเรียลไทม์ Windy:** กดเปิดดูเมฆฝนแบบเรียลไทม์ (เปลี่ยนภาษาอัตโนมัติ)
         - **รองรับ 5 ภาษา:** ไทย, อังกฤษ, จีน, ญี่ปุ่น, สเปน (เปลี่ยนภาษาได้ทันทีโดยไม่ต้องพิมพ์สถานที่ใหม่)
         - **ตาราง & ดาวน์โหลด:** วิเคราะห์แผนซักผ้าเป็นตาราง Pandas พร้อมกราฟและปุ่มโหลด CSV
         """,
@@ -180,6 +182,8 @@ TEXTS = {
         "lang_code": "en",
         "title": "👕 When to Do Laundry? 🌧️",
         "subtitle": "**Smart Rain Forecast & Laundry Planner powered by Gemini AI + Real-time Weather**",
+        "lang_label": "🌐 Select Language",
+        "disclaimer": "⚠️ Disclaimer: This website provides weather forecasts, which may differ from actual weather conditions.",
         "sidebar_header": "Creator Info",
         "sidebar_name": "**Name:** Mr. PIYAKORN KOTCHASATIT",
         "sidebar_id": "**Student ID:** 6841008022",
@@ -232,14 +236,14 @@ TEXTS = {
         "table_title": "📊 Hourly Rain Forecast & Laundry Plan",
         "btn_download": "📥 Download Laundry Plan (CSV)",
         "err_prefix": "Error",
-        "radar_toggle": "🛰️ Show Live Rain Radar (Windy)",
+        "radar_toggle": "🛰️ Show Real-time Rain Radar (Windy)",
         "chart_expander": "📈 Click to Show/Hide Rain Probability Chart (%)",
         "features_title": "✨ Key Features (Click to expand)",
         "features_body": """
         - **Smart NLP Location Parser:** Handles typos, casual speech & abbreviations while filtering out fake places.
         - **Google Maps + GPS:** Drop a pin anywhere or detect your current GPS location (auto-localized map).
         - **Flexible Calendar & Live Rain Alert:** Pick a single day or multi-day range, plus instant alerts if it's raining right now.
-        - **Live Rain Radar:** Toggle real-time rain cloud radar powered by Windy (auto-localized).
+        - **Real-time Rain Radar:** Toggle real-time rain cloud radar powered by Windy (auto-localized).
         - **5 Languages Supported:** Thai, English, Chinese, Japanese, and Spanish (switch languages seamlessly without re-typing).
         - **Table & Export:** Pandas schedule table with interactive rain chart and CSV download.
         """,
@@ -250,6 +254,8 @@ TEXTS = {
         "lang_code": "zh",
         "title": "👕 什么时候洗衣服好呢？ 🌧️",
         "subtitle": "**由 Gemini AI 与实时天气数据驱动的智能降雨预报与洗衣助手**",
+        "lang_label": "🌐 选择语言",
+        "disclaimer": "⚠️ 提示：本网站提供天气预报信息，结果可能与实际天气存在误差。",
         "sidebar_header": "制作人信息",
         "sidebar_name": "**姓名:** PIYAKORN KOTCHASATIT",
         "sidebar_id": "**学号:** 6841008022",
@@ -320,6 +326,8 @@ TEXTS = {
         "lang_code": "ja",
         "title": "👕 洗濯、いつする？ 🌧️",
         "subtitle": "**Gemini AI × リアルタイム天気予報で最適な洗濯タイミングを提案**",
+        "lang_label": "🌐 言語を選択",
+        "disclaimer": "⚠️ ご注意：本サイトの情報は天気予報に基づくため、実際の天候と異なる場合があります。",
         "sidebar_header": "作成者情報",
         "sidebar_name": "**氏名:** PIYAKORN KOTCHASATIT",
         "sidebar_id": "**学籍番号:** 6841008022",
@@ -390,6 +398,8 @@ TEXTS = {
         "lang_code": "es",
         "title": "👕 ¿Cuándo lavar la ropa? 🌧️",
         "subtitle": "**Pronóstico de lluvia inteligente y planificador de lavado con Gemini AI + Clima en tiempo real**",
+        "lang_label": "🌐 Seleccionar idioma",
+        "disclaimer": "⚠️ Aviso: Este sitio ofrece pronósticos del tiempo, por lo que pueden existir variaciones respecto al clima real.",
         "sidebar_header": "Información del Creador",
         "sidebar_name": "**Nombre:** PIYAKORN KOTCHASATIT",
         "sidebar_id": "**ID de Estudiante:** 6841008022",
@@ -442,14 +452,14 @@ TEXTS = {
         "table_title": "📊 Pronóstico de lluvia y plan por horario",
         "btn_download": "📥 Descargar plan de lavado (CSV)",
         "err_prefix": "Error",
-        "radar_toggle": "🛰️ Ver radar de lluvia en vivo (Windy)",
+        "radar_toggle": "🛰️ Ver radar de lluvia en tiempo real (Windy)",
         "chart_expander": "📈 Clic para mostrar/ocultar gráfico de lluvia (%)",
         "features_title": "✨ Funciones destacadas (Clic para ver)",
         "features_body": """
         - **NLP inteligente de ubicaciones:** Entiende errores, abreviaturas y filtra lugares falsos.
         - **Google Maps + GPS:** Marca un punto en el mapa o usa tu ubicación GPS actual (mapa traducido automáticamente).
         - **Calendario flexible y alerta actual:** Elige 1 día o varios días, con aviso inmediato si está lloviendo ahora.
-        - **Radar de lluvia en vivo:** Activa el radar de nubes de Windy en tu idioma automáticamente.
+        - **Radar de lluvia en tiempo real:** Activa el radar de nubes de Windy en tu idioma automáticamente.
         - **Soporte para 5 idiomas:** Tailandés, inglés, chino, japonés y español (cambia de idioma al instante sin volver a escribir).
         - **Tabla y descarga:** Plan en tabla Pandas con gráfico de lluvia y descarga CSV.
         """,
@@ -457,7 +467,7 @@ TEXTS = {
     }
 }
 
-NOMINATIM_HEADERS = {"User-Agent": "SakPhaTonNaiDeeApp/3.4 (student-nlp-project)"}
+NOMINATIM_HEADERS = {"User-Agent": "SakPhaTonNaiDeeApp/3.5 (student-nlp-project)"}
 RAIN_WEATHER_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
 
 
@@ -574,7 +584,7 @@ def suggest_locations_with_gemini(user_location_text: str, lang_name: str) -> di
     prompt = f"""
     The user typed a location query (possibly in Thai, English, Chinese, Japanese, or Spanish): "{user_location_text}"
     The user might type:
-    - Real universities, malls, stations, airports, hospitals, landmarks, or abbreviations (e.g., "มข." -> "Khon Kaen University", "มอ." -> "Prince of Songkla University", "กาดสวนแก้ว" -> "Kad Suan Kaew, Chiang Mai")
+    - Real universities, malls, stations, airports, hospitals, landmarks, or abbreviations (e.g., "จุฬาฯ" -> "Chulalongkorn University", "มข." -> "Khon Kaen University", "กาดสวนแก้ว" -> "Kad Suan Kaew, Chiang Mai")
     - Districts, subdistricts, cities, provinces, or typos/casual speech (e.g., "สัตหีบ" -> "Sattahip, Chon Buri, Thailand", "กรุงเทน" -> "Bangkok", "ปทุมทู" -> "Pathum Wan, Bangkok")
 
     STRICT VALIDATION RULES:
@@ -653,17 +663,23 @@ def get_weather_forecast(lat: float, lon: float, days: int = 7) -> tuple:
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def analyze_laundry_plan(location_name: str, weather_data: list, target_date_desc: str, target_time_desc: str, tone: str, lang_name: str, cols: list, is_raining_now: bool) -> dict:
+def analyze_laundry_plan(location_name: str, weather_data: list, target_date_desc: str, target_time_desc: str, tone: str, lang_name: str, cols: list, is_raining_now: bool, today_str: str) -> dict:
     """NLP ขั้นที่ 2: ให้ Gemini วิเคราะห์ข้อมูลอากาศ + วันเวลา + โทนการเตือน ในภาษาที่เลือก"""
     rain_now_note = "IMPORTANT: It is CURRENTLY RAINING right now at this location! Mention this in your summary and advise not to do laundry yet." if is_raining_now else ""
     prompt = f"""
     You are a helpful AI assistant from the app "ซักผ้าตอนไหนดี" (When to Do Laundry?).
     Output Language: {lang_name} (Write ALL text values strictly in {lang_name}).
     Location: {location_name}
+    Today's Date: {today_str}
     Target Date: {target_date_desc}
     Target Time Window: {target_time_desc}
     Tone/Persona: {tone}
     {rain_now_note}
+
+    CRITICAL DATE & TIME WORDING RULE:
+    - Compare "Target Date" ({target_date_desc}) with "Today's Date" ({today_str}).
+    - If Target Date is NOT solely today (i.e., it is a future date or a multi-day range), NEVER use words like "today", "this morning", "this afternoon", "this evening", "tonight" (e.g., NEVER say "วันนี้", "เช้านี้", "บ่ายนี้", "เย็นนี้", "คืนนี้" in Thai).
+    - Instead, refer to the exact date or "that day" (e.g., "เย็นวันที่ 13 ธันวาคม", "ช่วงเย็นวันนั้น", "on December 13 evening", "that evening").
 
     STRICT SAFETY, POLITENESS & SPELLING RULES (VERY IMPORTANT):
     - In EVERY language (Thai, English, Chinese, Japanese, Spanish), you MUST ALWAYS use polite, respectful, warm, and positive words.
@@ -706,13 +722,13 @@ def analyze_laundry_plan(location_name: str, weather_data: list, target_date_des
 
 
 # ---------------- ส่วนหน้าตาเว็บ (UI) ----------------
-top_left, top_right = st.columns([4, 1.2])
+cur_lang = st.session_state.get("lang_selector", "🇹🇭 ไทย")
+top_left, top_right = st.columns([4, 1.3])
 with top_right:
     selected_lang = st.selectbox(
-        "🌐 Language",
+        TEXTS[cur_lang]["lang_label"],
         options=["🇹🇭 ไทย", "🇬🇧 English", "🇨🇳 中文", "🇯🇵 日本語", "🇪🇸 Español"],
         index=0,
-        label_visibility="collapsed",
         key="lang_selector"
     )
 
@@ -722,6 +738,7 @@ gmaps_lang = "zh-CN" if T["lang_code"] == "zh" else T["lang_code"]
 with top_left:
     st.title(T["title"])
     st.markdown(T["subtitle"])
+    st.caption(T["disclaimer"])
 
 # แถบด้านข้าง (Sidebar)
 with st.sidebar:
@@ -940,7 +957,7 @@ with st.container(border=True):
         st.session_state.saved_tone_idx = tone_idx
         tone = T["tone_options"][tone_idx]
 
-# ปุ่มเปิดดูเรดาร์ฝนสด (เปลี่ยนภาษาตามที่เลือกอัตโนมัติ)
+# ปุ่มเปิดดูเรดาร์ฝนเรียลไทม์ (เปลี่ยนภาษาตามที่เลือกอัตโนมัติ)
 if final_lat is not None and final_lon is not None:
     if st.toggle(T["radar_toggle"], value=False, key="radar_toggle_btn"):
         windy_url = (
@@ -1051,7 +1068,8 @@ if st.session_state.has_searched and final_lat is not None and final_lon is not 
                 tone,
                 T["lang_name"],
                 T["cols"],
-                is_raining_now
+                is_raining_now,
+                today_date.strftime("%Y-%m-%d")
             )
 
             # แจ้งเตือนด่วนถ้าตอนนี้ฝนกำลังตกอยู่
